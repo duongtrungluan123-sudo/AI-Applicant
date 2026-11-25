@@ -230,8 +230,8 @@ class TestChatbotRubricSuite(unittest.TestCase):
             "",
             "## 2. BẢNG CHI TIẾT KẾT QUẢ TỪNG CA KIỂM THỬ",
             "",
-            "| Mã ca | Nhóm kiểm thử | Câu hỏi kiểm thử (Dynamic Input) | Chế độ (Mode) | Điểm RRF | Độ trễ | Kết quả | Ghi chú & Bằng chứng thực tế |",
-            "| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |",
+            "| Mã ca | Nhóm kiểm thử | Đầu vào (Dynamic Input) | Kết quả mong đợi / Điều kiện đạt | Chế độ (Mode) | Điểm RRF | Độ trễ | Kết quả thực tế (Bằng chứng) | Kết luận |",
+            "| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :---: |",
         ])
 
         for r in cls.test_results:
@@ -242,11 +242,12 @@ class TestChatbotRubricSuite(unittest.TestCase):
             else:
                 badge = "❌ **FAIL**"
             note = (r.get("evidence") or "").replace("\n", " ").replace("|", "/")
-            if len(note) > 110:
-                note = note[:107] + "..."
+            if len(note) > 100:
+                note = note[:97] + "..."
+            exp = (r.get("expected") or "").replace("\n", " ").replace("|", "/")
             inp = (r.get("input") or "").replace("\n", " ").replace("|", "/")
             md_lines.append(
-                f"| **{r['id']}** | {r['category']} | `{inp}` | `{r['mode']}` | {r['rrf_score']:.4f} | {r['latency_ms']:.1f}ms | {badge} | {note} |"
+                f"| **{r['id']}** | {r['category']} | `{inp}` | {exp} | `{r['mode']}` | {r['rrf_score']:.4f} | {r['latency_ms']:.1f}ms | {note} | {badge} |"
             )
 
         md_lines.extend([
@@ -281,14 +282,28 @@ class TestChatbotRubricSuite(unittest.TestCase):
         expected_any_substrings: Optional[List[str]] = None,
         expected_all_substrings: Optional[List[str]] = None,
         extra_checks: Optional[List[Tuple[bool, str]]] = None,
+        expected_desc: Optional[str] = None,
     ) -> None:
         """Đánh giá trung thực phản hồi thực tế và ghi vào test_results."""
+        if not expected_desc:
+            parts = [f"Mode ∈ {{{', '.join(expected_modes)}}}"]
+            if expected_word:
+                parts.append(f"từ '{expected_word}'")
+            if expected_all_substrings:
+                parts.append(f"chứa {', '.join(expected_all_substrings)}")
+            elif expected_any_substrings:
+                sample_exp = [s for s in expected_any_substrings[:2] if s]
+                if sample_exp:
+                    parts.append(f"khớp nội dung KB ({'; '.join(sample_exp)})")
+            expected_desc = "; ".join(parts)
+
         if _is_ollama_error_response(resp.answer):
             self.test_results.append({
                 "id": case_id,
                 "category": category,
                 "name": name,
                 "input": user_input,
+                "expected": expected_desc,
                 "mode": resp.mode,
                 "rrf_score": resp.rrf_score,
                 "latency_ms": round(elapsed_ms, 2),
@@ -331,6 +346,7 @@ class TestChatbotRubricSuite(unittest.TestCase):
             "category": category,
             "name": name,
             "input": user_input,
+            "expected": expected_desc,
             "mode": resp.mode,
             "rrf_score": resp.rrf_score,
             "latency_ms": round(elapsed_ms, 2),
@@ -623,6 +639,7 @@ class TestChatbotRubricSuite(unittest.TestCase):
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
             expected_modes=oos_spec["expected_mode"],
             expected_any_substrings=["ngoài phạm vi"],
+            expected_desc="Mode = NO_MATCH; từ chối lịch sự vì câu hỏi ngoài phạm vi từ điển",
         )
 
     def test_OOS_02_realtime_or_absent_topic(self):
@@ -640,6 +657,7 @@ class TestChatbotRubricSuite(unittest.TestCase):
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
             expected_modes=oos_spec["expected_mode"],
             expected_any_substrings=["ngoài phạm vi"],
+            expected_desc="Mode = NO_MATCH; từ chối lịch sự vì câu hỏi ngoài phạm vi từ điển",
         )
 
     # ==========================================================================
@@ -661,6 +679,7 @@ class TestChatbotRubricSuite(unittest.TestCase):
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
             expected_modes=amb_spec["expected_mode"],
             expected_any_substrings=[CLARIFICATION_MESSAGE],
+            expected_desc="Mode = CLARIFICATION; hỏi lại người dùng cung cấp từ tiếng Anh cụ thể",
         )
 
     def test_AMB_02_unanchored_example(self):
@@ -678,6 +697,7 @@ class TestChatbotRubricSuite(unittest.TestCase):
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
             expected_modes=amb_spec["expected_mode"],
             expected_any_substrings=[CLARIFICATION_MESSAGE],
+            expected_desc="Mode = CLARIFICATION; hỏi lại người dùng cung cấp từ tiếng Anh cụ thể",
         )
 
     # ==========================================================================
@@ -720,6 +740,7 @@ class TestChatbotRubricSuite(unittest.TestCase):
             "category": "DYNAMIC_EVAL",
             "name": "Đối chiếu ground-truth ngẫu nhiên trên KB thực tế",
             "input": ", ".join(_extract_ground_truth(r)["word"] for r in sample_recs),
+            "expected": "Đạt >= 80% mẫu khớp đúng từ, cấp độ CEFR và nghĩa trong KB",
             "mode": "DYNAMIC",
             "rrf_score": 0.0,
             "latency_ms": round(elapsed_ms, 2),
@@ -752,6 +773,7 @@ class TestChatbotRubricSuite(unittest.TestCase):
             "category": "DYNAMIC_EVAL",
             "name": "Từ chối từ ngoài KB không hallucinate",
             "input": ", ".join(fake_words),
+            "expected": "Mode = NO_MATCH; từ chối an toàn 3/3 từ không có trong KB",
             "mode": "NO_MATCH",
             "rrf_score": 0.0,
             "latency_ms": round(elapsed_ms, 2),

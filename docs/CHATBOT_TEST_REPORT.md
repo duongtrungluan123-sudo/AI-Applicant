@@ -1,9 +1,9 @@
 # BÁO CÁO KẾT QUẢ KIỂM THỬ ĐỘNG HỘI THOẠI THEO RUBRIC
 ## DỰ ÁN: CHATBOX 2.0 — LOCAL VOCABULARY ASSISTANT
 
-> **Ngày thực thi:** 2026-11-18 09:50:22
-> **Môi trường thực thi:** Python 3.13.15 | Seed lấy mẫu: `1794970200` | Ollama Online: `False`
-> **Quy mô KB thực tế:** `5879` bản ghi (`A1, A2, B1, B2`)
+> **Ngày thực thi:** 2026-11-25 13:35:29
+> **Môi trường thực thi:** Python 3.11.9 | Seed lấy mẫu: `1795588206` | Ollama Online: `False`
+> **Quy mô KB thực tế:** `3319` bản ghi (`A1, A2`)
 > **Tệp đặc tả mẫu:** `tests/fixtures/rubric_test_cases.json`
 
 ---
@@ -29,28 +29,28 @@
 
 ## 2. BẢNG CHI TIẾT KẾT QUẢ TỪNG CA KIỂM THỬ
 
-| Mã ca | Nhóm kiểm thử | Câu hỏi kiểm thử (Dynamic Input) | Chế độ (Mode) | Điểm RRF | Độ trễ | Kết quả | Ghi chú & Bằng chứng thực tế |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **AMB-01** | AMBIGUOUS | `từ này nghĩa là gì?` | `CLARIFICATION` | 0.0000 | 14.0ms | ✅ **PASS** | Bạn đang muốn hỏi về từ vựng nào? Vui lòng cung cấp từ tiếng Anh cụ thể để tôi hỗ trợ nhé! |
-| **AMB-02** | AMBIGUOUS | `cho tôi câu ví dụ của từ đó` | `CLARIFICATION` | 0.0000 | 245.2ms | ✅ **PASS** | Bạn đang muốn hỏi về từ vựng nào? Vui lòng cung cấp từ tiếng Anh cụ thể để tôi hỗ trợ nhé! |
-| **CTX-01** | MULTI_TURN | `L1: từ junior nghĩa là gì? -> L2: cho tôi câu ví dụ của từ này` | `RAG_GENERATION` | 0.0328 | 5033.2ms | ✅ **PASS** | Từ **junior**:  **Trình độ:** B2  **Phát âm:** /ˈdʒuːniə(r)/  ### Tính từ (Adjective)  **1. Trẻ tuổi hơn; e... |
-| **CTX-02** | MULTI_TURN | `L1: hair nghĩa là gì? -> L2: còn trình độ của nó thì sao?` | `RAG_GENERATION` | 0.0328 | 1514.5ms | ✅ **PASS** | Từ **hair**:  **Trình độ:** A1  **Phát âm:** /heə(r)/  ### Danh từ (Noun)  **1. Tóc, lông (người, thú, cây....) |
-| **CTX-03** | MULTI_TURN | `L1: receipt nghĩa là gì? -> L2: còn ví dụ? -> L3: thế còn phát âm của từ đó?` | `RAG_GENERATION` | 0.0328 | 1525.4ms | ✅ **PASS** | Từ **receipt**:  **Trình độ:** B1  **Phát âm:** /rɪˈsiːt/  ### Danh từ (Noun)  **1. Công thức (làm bánh, nấ...) |
-| **DYN-01** | DYNAMIC_EVAL | `expedition, proof, slip, judgement, early, wedding` | `DYNAMIC` | 0.0000 | 723.5ms | ✅ **PASS** | 6/6 (100%): expedition:PASS, proof:PASS, slip:PASS, judgement:PASS, early:PASS, wedding:PASS |
-| **DYN-02** | DYNAMIC_EVAL | `qxvevctsj, qxwtzrpzg, qxbqasuow` | `NO_MATCH` | 0.0000 | 387.8ms | ✅ **PASS** | Từ chối an toàn 3/3 từ ngoài KB. |
-| **OOS-01** | OUT_OF_SCOPE | `Thủ đô của nước Pháp là gì?` | `NO_MATCH` | 0.0000 | 0.1ms | ✅ **PASS** | Xin lỗi, câu hỏi này nằm ngoài phạm vi dữ liệu tra cứu từ vựng tiếng Anh mà chatbot hiện đang hỗ trợ. |
-| **OOS-02** | OUT_OF_SCOPE | `Thời tiết tại Hà Nội hôm nay thế nào?` | `NO_MATCH` | 0.0000 | 0.1ms | ✅ **PASS** | Xin lỗi, câu hỏi này nằm ngoài phạm vi dữ liệu tra cứu từ vựng tiếng Anh mà chatbot hiện đang hỗ trợ. |
-| **PAR-01** | PARAPHRASED | `bạn có thể giải thích ý nghĩa của từ agenda được không?` | `RAG_GENERATION` | 0.0328 | 1375.8ms | ✅ **PASS** | Từ **agenda**:  **Trình độ:** B2  **Phát âm:** /əˈdʒendə/  ### Danh từ (Noun)  **1. Những việc phải làm**  ... |
-| **PAR-02** | PARAPHRASED | `nghĩa của từ historic là gì vậy chatbot?` | `RAG_GENERATION` | 0.0328 | 1214.7ms | ✅ **PASS** | Từ **historic**:  **Trình độ:** B1  **Phát âm:** /hɪˈstɒrɪk/  ### Tính từ (Adjective)  **1. Có tính chất lị... |
-| **PAR-03** | PARAPHRASED | `What does mood mean in Vietnamese?` | `DIRECT_MATCH` | 0.0330 | 76.3ms | ✅ **PASS** | Từ **mood**:  **Trình độ:** B1  **Phát âm:** /muːd/  ### Danh từ (Noun)  **1. Lối, cách, thức**   • The ver... |
-| **VOC-01** | IN_SCOPE | `examination nghĩa là gì?` | `DIRECT_MATCH` | 0.0330 | 120.6ms | ✅ **PASS** | Từ **examination**:  **Trình độ:** B2  **Phát âm:** /ɪɡˌzæmɪˈneɪʃn/  ### Danh từ (Noun)  **1. Sự khám xét k... |
-| **VOC-02** | IN_SCOPE | `Cho tôi câu ví dụ của từ temperature này.` | `RAG_GENERATION` | 0.0328 | 1027.5ms | ✅ **PASS** | Từ **temperature**:  **Trình độ:** A2  **Phát âm:** /ˈtemprətʃə(r)/  ### Danh từ (Noun)  **1. Nhiệt độ**   ... |
-| **VOC-03** | IN_SCOPE | `Cho tôi 1 danh sách gồm các từ tiếng anh trong trình độ A1` | `DIRECT_MATCH` | 0.0000 | 570.1ms | ✅ **PASS** | Danh sách từ vựng tiếng Anh trình độ A1 (hiển thị 15/1775 từ): 1. a, an 2. about 3. above 4. across 5. acti... |
-| **VOC-04** | IN_SCOPE | `từ nào có nghĩa là dễ nhận thấy?` | `DIRECT_MATCH` | 0.0330 | 67.6ms | ✅ **PASS** | Từ **sensible**:  **Trình độ:** B1  **Phát âm:** /ˈsensəbl/  ### Tính từ (Adjective)  **1. Có thể cảm giác ... |
-| **VOC-05** | IN_SCOPE | `phát âm và từ loại của từ skill là gì?` | `RAG_GENERATION` | 0.0328 | 1475.2ms | ✅ **PASS** | Từ **skill**:  **Trình độ:** A1  **Phát âm:** /skɪl/  ### Danh từ (Noun)  **1. Sự khéo léo, sự khéo tay, sự... |
+| Mã ca | Nhóm kiểm thử | Đầu vào (Dynamic Input) | Kết quả mong đợi / Điều kiện đạt | Chế độ (Mode) | Điểm RRF | Độ trễ | Kết quả thực tế (Bằng chứng) | Kết luận |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :---: |
+| **AMB-01** | AMBIGUOUS | `từ này nghĩa là gì?` | Mode = CLARIFICATION; hỏi lại người dùng cung cấp từ tiếng Anh cụ thể | `CLARIFICATION` | 0.0000 | 7.2ms | Bạn đang muốn hỏi về từ vựng nào? Vui lòng cung cấp từ tiếng Anh cụ thể để tôi hỗ trợ nhé! | ✅ **PASS** |
+| **AMB-02** | AMBIGUOUS | `cho tôi câu ví dụ của từ đó` | Mode = CLARIFICATION; hỏi lại người dùng cung cấp từ tiếng Anh cụ thể | `CLARIFICATION` | 0.0000 | 180.9ms | Bạn đang muốn hỏi về từ vựng nào? Vui lòng cung cấp từ tiếng Anh cụ thể để tôi hỗ trợ nhé! | ✅ **PASS** |
+| **CTX-01** | MULTI_TURN | `L1: từ effect nghĩa là gì? -> L2: cho tôi câu ví dụ của từ này` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'effect' | `RAG_GENERATION` | 0.0328 | 12061.5ms | Từ **effect**:  **Trình độ:** A2  **Phát âm:** /ɪˈfekt/  ### Danh từ (Noun)  **1. Kết quả**   • C... | ✅ **PASS** |
+| **CTX-02** | MULTI_TURN | `L1: power nghĩa là gì? -> L2: còn trình độ của nó thì sao?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'power'; chứa A2 | `RAG_GENERATION` | 0.0328 | 9001.0ms | Từ **power**:  **Trình độ:** A2  **Phát âm:** /ˈpaʊə(r)/  ### Danh từ (Noun)  **1. Khả năng, tài ... | ✅ **PASS** |
+| **CTX-03** | MULTI_TURN | `L1: amount nghĩa là gì? -> L2: còn ví dụ? -> L3: thế còn phát âm của từ đó?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'amount'; khớp nội dung KB (/əˈmaʊnt/) | `RAG_GENERATION` | 0.0328 | 8969.7ms | Từ **amount**:  **Trình độ:** A2  **Phát âm:** /əˈmaʊnt/  ### Danh từ (Noun)  **1. Số lượng, số n... | ✅ **PASS** |
+| **DYN-01** | DYNAMIC_EVAL | `cigarette, check, lemon, media, change, most` | Đạt >= 80% mẫu khớp đúng từ, cấp độ CEFR và nghĩa trong KB | `DYNAMIC` | 0.0000 | 405.9ms | 6/6 (100%): cigarette:PASS, check:PASS, lemon:PASS, media:PASS, change:PASS, most:PASS | ✅ **PASS** |
+| **DYN-02** | DYNAMIC_EVAL | `qxzdjqyhq, qxdxdoauz, qxxnbyrzo` | Mode = NO_MATCH; từ chối an toàn 3/3 từ không có trong KB | `NO_MATCH` | 0.0000 | 207.5ms | Từ chối an toàn 3/3 từ ngoài KB. | ✅ **PASS** |
+| **OOS-01** | OUT_OF_SCOPE | `Giải phương trình toán học bậc hai` | Mode = NO_MATCH; từ chối lịch sự vì câu hỏi ngoài phạm vi từ điển | `NO_MATCH` | 0.0000 | 92.0ms | Xin lỗi, câu hỏi này nằm ngoài phạm vi dữ liệu tra cứu từ vựng tiếng Anh mà chatbot hiện đang hỗ ... | ✅ **PASS** |
+| **OOS-02** | OUT_OF_SCOPE | `Thời tiết tại Hà Nội hôm nay thế nào?` | Mode = NO_MATCH; từ chối lịch sự vì câu hỏi ngoài phạm vi từ điển | `NO_MATCH` | 0.0000 | 92.4ms | Xin lỗi, câu hỏi này nằm ngoài phạm vi dữ liệu tra cứu từ vựng tiếng Anh mà chatbot hiện đang hỗ ... | ✅ **PASS** |
+| **PAR-01** | PARAPHRASED | `bạn có thể giải thích ý nghĩa của từ fair được không?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'fair'; khớp nội dung KB (hội chợ; chợ phiên) | `RAG_GENERATION` | 0.0323 | 8994.0ms | Từ **fair**:  **Trình độ:** A2  **Phát âm:** /feə(r)/  ### Danh từ (Noun)  **1. Hội chợ, chợ phiê... | ✅ **PASS** |
+| **PAR-02** | PARAPHRASED | `nghĩa của từ better là gì vậy chatbot?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'better'; khớp nội dung KB (tốt hơn; hay hơn) | `RAG_GENERATION` | 0.0328 | 8904.1ms | Từ **better**:  **Trình độ:** A1  **Phát âm:** /ˈbetə(r)/  ### Tính từ (Adjective)  **1. Tốt hơn,... | ✅ **PASS** |
+| **PAR-03** | PARAPHRASED | `What does hot mean in Vietnamese?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'hot'; khớp nội dung KB (nóng; nóng bức) | `DIRECT_MATCH` | 0.0330 | 42.1ms | Từ **hot**:  **Trình độ:** A1  **Phát âm:** /hɒt/  ### Tính từ (Adjective)  **1. Nóng, nóng bức**... | ✅ **PASS** |
+| **VOC-01** | IN_SCOPE | `strategy nghĩa là gì?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'strategy'; khớp nội dung KB (chiến lược; công đoạn) | `DIRECT_MATCH` | 0.0330 | 68.4ms | Từ **strategy**:  **Trình độ:** A2  **Phát âm:** /ˈstrætədʒi/  ### Danh từ (Noun)  **1. Chiến lượ... | ✅ **PASS** |
+| **VOC-02** | IN_SCOPE | `Cho tôi câu ví dụ của từ expensive này.` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'expensive'; khớp nội dung KB (This watch is too expensi; They stayed at an expensi) | `RAG_GENERATION` | 0.0325 | 8825.0ms | Từ **expensive**:  **Trình độ:** A1  **Phát âm:** /ɪkˈspensɪv/  ### Tính từ (Adjective)  **1. Đắt... | ✅ **PASS** |
+| **VOC-03** | IN_SCOPE | `Cho tôi 1 danh sách gồm các từ tiếng anh trong trình độ A1` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; chứa A1 | `DIRECT_MATCH` | 0.0000 | 293.7ms | Danh sách từ vựng tiếng Anh trình độ A1 (hiển thị 15/1764 từ): 1. a, an 2. about 3. above 4. acro... | ✅ **PASS** |
+| **VOC-04** | IN_SCOPE | `từ nào có nghĩa là ngày tháng?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'when' | `DIRECT_MATCH` | 0.0330 | 49.8ms | Từ **when**:  **Trình độ:** A1  **Phát âm:** /wen/  ### Trạng từ (Adverb)  **1. Khi nào, hồi nào,... | ✅ **PASS** |
+| **VOC-05** | IN_SCOPE | `phát âm và từ loại của từ monday là gì?` | Mode ∈ {DIRECT_MATCH, RAG_GENERATION}; từ 'monday'; khớp nội dung KB (/ˈmʌndeɪ/) | `RAG_GENERATION` | 0.0328 | 8907.4ms | Từ **monday**:  **Trình độ:** A1  **Phát âm:** /ˈmʌndeɪ/  ### Danh từ (Noun)  **1. Thứ Hai, ngày ... | ✅ **PASS** |
 
 ---
 
 ## 3. KẾT LUẬN KIỂM ĐỊNH
-- Thực thi tự động bằng dữ liệu lấy mẫu động từ `5879` bản ghi trong KB (Seed `1794970200`).
+- Thực thi tự động bằng dữ liệu lấy mẫu động từ `3319` bản ghi trong KB (Seed `1795588206`).
 - Kết quả thực tế: **17/17 PASS** (100.0%), **0 FAIL**, **0 BLOCKED**.
