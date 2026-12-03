@@ -1,5 +1,6 @@
-"""Vocabulary parser: Converts raw QA text or knowledge base records into rich structured data.
-Also guarantees the required prefix 'Từ bạn tìm kiếm: <từ>' at the beginning of the reply.
+"""Trình phân tích từ vựng (Vocabulary Parser): Chuyển đổi văn bản Q&A hoặc bản ghi tri thức thành dữ liệu thẻ cấu trúc.
+
+Đồng thời đảm bảo tiền tố chuẩn 'Từ bạn tìm kiếm: <từ>' hoặc 'Từ tiếng Anh phù hợp: <từ>' ở đầu phản hồi.
 """
 
 from __future__ import annotations
@@ -28,8 +29,8 @@ def ensure_required_search_prefix(
     word: Optional[str] = None,
     intent: Optional[str] = None,
 ) -> str:
-    """Ensure the text answer begins with 'Từ tiếng Anh phù hợp: <word>' (for TRANSLATE_VIE_TO_ENG)
-    or 'Từ bạn tìm kiếm: <word>' (for standard English word lookup) if a word is identified.
+    """Đảm bảo câu trả lời bắt đầu bằng 'Từ tiếng Anh phù hợp: <word>' (khi dịch Việt-Anh)
+    hoặc 'Từ bạn tìm kiếm: <word>' (khi tra cứu từ tiếng Anh) nếu đã xác định được từ.
     """
     has_vn_accent = bool(re.search(r"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]", (word or "").lower()))
     if not word or not word.strip() or has_vn_accent:
@@ -83,8 +84,9 @@ def ensure_required_search_prefix(
 
 
 def parse_vocabulary_text(text: str, default_word: str = "", default_level: str = "A1") -> Optional[Dict[str, Any]]:
-    """Parse text from knowledge base or ChatEngine into rich structured card information.
-    Returns None if text is an out-of-scope rejection, small-talk, or clarification message.
+    """Phân tích văn bản từ cơ sở tri thức hoặc ChatEngine thành dữ liệu thẻ từ vựng có cấu trúc.
+
+    Trả về None nếu văn bản là thông báo từ chối ngoài phạm vi, xã giao hoặc yêu cầu làm rõ.
     """
     if not text or not isinstance(text, str):
         return None

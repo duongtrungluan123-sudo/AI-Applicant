@@ -40,6 +40,7 @@ class BGEChromaRetriever:
     """Lớp quản lý ChromaDB cục bộ và mô hình embedding BGE-M3."""
 
     def __init__(self, records: List[QARecord]):
+        """Khởi tạo bộ truy xuất ChromaDB và ánh xạ nhanh bản ghi theo `record_id`."""
         self.records = records
         self.rec_map: Dict[str, QARecord] = {r.record_id: r for r in records}
         self.client = get_shared_chroma_client(path=str(settings.CHROMA_DIR))
@@ -73,6 +74,7 @@ class BGEChromaRetriever:
 
     @collection.setter
     def collection(self, val):
+        """Gán trực tiếp đối tượng collection ChromaDB nội bộ (chủ yếu dùng khi kiểm thử hoặc reset)."""
         self._collection = val
 
     def reload(self, new_records: Optional[List[QARecord]] = None) -> None:

@@ -91,6 +91,7 @@ class HybridRetriever:
     """Bộ điều phối Hybrid Retrieval kết hợp BM25, BGE-M3 và ChromaDB qua RRF."""
 
     def __init__(self, records: List[QARecord]):
+        """Khởi tạo bộ truy xuất lai gồm BM25, BGE-Chroma, LexicalMatcher và tập từ vựng tra cứu."""
         self.records = records
         self.rec_map: Dict[str, QARecord] = {r.record_id: r for r in records}
 
@@ -114,6 +115,7 @@ class HybridRetriever:
         self.vietnamese_meaning_words: Set[str] = self._extract_vietnamese_words(records)
 
     def _extract_vietnamese_words(self, records: List[QARecord]) -> Set[str]:
+        """Trích xuất tập từ khóa tiếng Việt từ phần giải nghĩa của các bản ghi để hỗ trợ kiểm tra phạm vi."""
         words: Set[str] = set()
         for r in records:
             for line in r.answer.split("\n"):
@@ -129,6 +131,7 @@ class HybridRetriever:
 
     @property
     def bge_retriever(self) -> BGEChromaRetriever:
+        """Trả về bộ truy xuất vector BGEChromaRetriever nội bộ."""
         return self.bge_chroma
 
     def initialize(self, force_reindex: bool = False) -> None:

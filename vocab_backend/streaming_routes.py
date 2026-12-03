@@ -1,5 +1,7 @@
-"""Server-Sent Events (SSE) Streaming routes for Vocab Web Application.
-Streams tokens in real-time with Bearer Access Token verification and user-bound session keys.
+"""Các route truyền luồng Server-Sent Events (SSE) cho ứng dụng web tra cứu từ vựng.
+
+Phát trực tiếp từng token phản hồi theo thời gian thực, kèm xác thực Bearer Access Token
+và cô lập khóa phiên theo từng người dùng.
 """
 
 from __future__ import annotations
@@ -24,6 +26,8 @@ conv_repo = ConversationRepository()
 
 
 class StreamChatRequest(BaseModel):
+    """Schema dữ liệu đầu vào cho endpoint chat streaming SSE."""
+
     query: str = Field(..., min_length=1)
     level: str = "Tất cả"
     conversation_id: Optional[str] = None
@@ -35,8 +39,10 @@ def stream_chat_endpoint(
     payload: StreamChatRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Endpoint streaming tokens using Server-Sent Events (SSE).
-    Enforces Access Token identity, conversation ownership, and user-bound session key.
+    """Endpoint phát token trả lời theo giao thức Server-Sent Events (SSE).
+
+    Đảm bảo xác thực danh tính qua Access Token, kiểm tra quyền sở hữu cuộc hội thoại
+    và khóa phiên gắn theo từng người dùng.
     """
     from vocab_backend.api_server import (
         build_user_session_key,
@@ -104,6 +110,7 @@ def stream_chat_endpoint(
         effective_query = f"{clean_query}\n\nƯu tiên thông tin từ trình độ {payload.level}."
 
     def event_generator() -> Generator[str, None, None]:
+        """Sinh luồng sự kiện SSE gồm trạng thái, từng token và gói dữ liệu kết quả cuối."""
         t_start = time.perf_counter()
         # Initial status event
         yield f"data: {json.dumps({'type': 'status', 'text': 'Đang phân tích câu hỏi & tìm kiếm dữ liệu...'}, ensure_ascii=False)}\n\n"

@@ -1,5 +1,6 @@
-"""Authentication and User Profile routes for Vocab Web Application.
-Reuses src.auth.service.AuthService with Bearer Access Token verification.
+"""Các route xác thực và quản lý hồ sơ người dùng cho ứng dụng web tra cứu từ vựng.
+
+Tái sử dụng `src.auth.service.AuthService` kết hợp cơ chế xác thực Bearer Access Token.
 """
 
 from __future__ import annotations
@@ -23,11 +24,15 @@ auth_router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 class LoginRequest(BaseModel):
+    """Schema dữ liệu đầu vào cho yêu cầu đăng nhập."""
+
     username: str = Field(..., min_length=1)
     password: str = Field(..., min_length=1)
 
 
 class RegisterRequest(BaseModel):
+    """Schema dữ liệu đầu vào cho yêu cầu đăng ký tài khoản học viên mới."""
+
     username: str = Field(..., min_length=3, max_length=30)
     password: str = Field(..., min_length=6)
     confirm_password: str = Field(..., min_length=6)
@@ -35,6 +40,8 @@ class RegisterRequest(BaseModel):
 
 
 class ChangePasswordRequest(BaseModel):
+    """Schema dữ liệu đầu vào cho yêu cầu đổi mật khẩu người dùng."""
+
     user_id: Optional[int] = None
     current_password: str
     new_password: str
@@ -43,7 +50,7 @@ class ChangePasswordRequest(BaseModel):
 
 @auth_router.get("/status")
 def get_auth_system_status():
-    """Get system account initialization status."""
+    """Lấy trạng thái khởi tạo hệ thống tài khoản và kiểm tra đã có Admin hay chưa."""
     init_status, init_error = auth_service.get_system_init_status()
     has_admin = auth_service.has_admin()
     return {
@@ -55,7 +62,7 @@ def get_auth_system_status():
 
 @auth_router.post("/login")
 def login(payload: LoginRequest):
-    """Authenticate user with username and password and issue a signed Access Token."""
+    """Xác thực người dùng bằng tên đăng nhập, mật khẩu và cấp phát Access Token đã ký."""
     success, user, message = auth_service.authenticate(payload.username, payload.password)
     if not success or not user:
         raise HTTPException(
@@ -77,13 +84,13 @@ def login(payload: LoginRequest):
 
 @auth_router.post("/register")
 def register(payload: RegisterRequest):
-    """Register a new learner account."""
+    """Đăng ký tài khoản học viên mới."""
     success, user, message = auth_service.register_user(
         username=payload.username,
         password=payload.password,
         confirm_password=payload.confirm_password,
         display_name=payload.display_name,
-        require_admin_exists=False,  # Allow registration
+        require_admin_exists=False,  # Cho phép đăng ký trực tiếp từ giao diện web
     )
     if not success or not user:
         raise HTTPException(
@@ -99,7 +106,7 @@ def register(payload: RegisterRequest):
 
 @auth_router.post("/logout")
 def logout(auth_ctx: AuthContext = Depends(get_current_auth_context)):
-    """Revoke current Access Token session and clear user tracker cache."""
+    """Thu hồi phiên Access Token hiện tại và xóa bộ nhớ đệm tracker của người dùng."""
     auth_service.revoke_session(auth_ctx.session_id, actor=auth_ctx.user)
     try:
         from vocab_backend.api_server import clear_user_trackers
@@ -114,7 +121,7 @@ def verify_session(
     user_id: Optional[int] = Query(None),
     current_user: User = Depends(get_current_user),
 ):
-    """Verify that user Access Token and account are active."""
+    """Kiểm tra Access Token và tài khoản người dùng hiện tại vẫn đang hoạt động."""
     verify_actor_user_id_match(current_user, user_id)
     return {
         "status": "active",
@@ -127,7 +134,7 @@ def change_password(
     payload: ChangePasswordRequest,
     auth_ctx: AuthContext = Depends(get_current_auth_context),
 ):
-    """Change user password and rotate active Access Token sessions."""
+    """Đổi mật khẩu người dùng và xoay vòng cấp mới phiên Access Token."""
     user = auth_ctx.user
     verify_actor_user_id_match(user, payload.user_id)
 

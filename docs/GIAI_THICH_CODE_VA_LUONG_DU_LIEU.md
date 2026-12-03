@@ -62,9 +62,9 @@ flowchart TD
 
     subgraph GATING ["TẦNG CỔNG QUYẾT ĐỊNH (Decision & Relevance Gate)"]
         RRF --> RelevanceGate{"5. Relevance Gate"}
-        RelevanceGate -- "Score < 0.005 / Không khớp" --> NoMatch["NO_MATCH: Từ chối lịch sự"]
-        RelevanceGate -- "Exact Match & RRF >= 0.030" --> DirectMatch["DIRECT_MATCH<br/>(Trả lời trực tiếp từ dữ liệu gốc, < 150ms)"]
-        RelevanceGate -- "RRF >= 0.005" --> RAGGen["RAG_GENERATION<br/>(Cần tổng hợp ngữ cảnh qua LLM)"]
+        RelevanceGate -- "Score < 0.012 / Không khớp" --> NoMatch["NO_MATCH: Từ chối lịch sự"]
+        RelevanceGate -- "Lexical Fast-Path (score >= 0.95) hoặc RRF >= 0.033" --> DirectMatch["DIRECT_MATCH<br/>(Trả lời trực tiếp từ dữ liệu gốc, < 150ms)"]
+        RelevanceGate -- "0.012 <= RRF < 0.033" --> RAGGen["RAG_GENERATION<br/>(Cần tổng hợp ngữ cảnh qua LLM)"]
     end
 
     subgraph GENERATION ["TẦNG SINH NGÔN NGỮ (Grounded Generation)"]
@@ -211,10 +211,10 @@ sequenceDiagram
 #### Bước 6: Cổng Kiểm soát Ngưỡng & Quyết định Phản hồi (Relevance Gate)
 - **Tệp nguồn:** [src/retriever/hybrid_retriever.py](file:///c:/Users/User/Desktop/chatbox2.0/src/retriever/hybrid_retriever.py#L253-L273), [src/chat/engine.py](file:///c:/Users/User/Desktop/chatbox2.0/src/chat/engine.py#L370-L411)
 - **Thực thi:**
-  - Điểm số RRF cao nhất được đem so sánh với các ngưỡng cấu hình:
-    - **`DIRECT_MATCH` ($RRF \ge 0.030$ hoặc Fast-path Lexical Match):** Áp dụng cho các câu hỏi tra từ vựng trực tiếp có bản ghi trùng khớp hoàn toàn trong dữ liệu. Câu trả lời được lấy nguyên bản từ `QARecord.answer` và định dạng chuẩn qua `format_vocabulary_response()`. **Bỏ qua hoàn toàn LLM**, độ trễ $< 150ms$, bảo toàn 100% độ chính xác của từ điển.
-    - **`RAG_GENERATION` ($0.005 \le RRF < 0.030$):** Áp dụng cho các câu hỏi diễn đạt tự nhiên, hỏi đảo nghĩa Việt - Anh hoặc câu hỏi phức tạp. Chuyển sang Bước 7 để LLM tổng hợp và trả lời.
-    - **`NO_MATCH` ($RRF < 0.005$):** Không tìm thấy dữ liệu liên quan, hệ thống báo không có thông tin thay vì để LLM bịa đặt.
+  - Điểm số RRF cao nhất được đem so sánh với các ngưỡng cấu hình trong `config/settings.py` (chi tiết tầng truy xuất xem thêm tại [RETRIEVAL_ARCHITECTURE.md](RETRIEVAL_ARCHITECTURE.md)):
+    - **`DIRECT_MATCH` (Fast-path `LexicalMatcher` với `score >= 0.95` hoặc $RRF \ge 0.033$):** Áp dụng cho các câu hỏi tra từ vựng trực tiếp có bản ghi trùng khớp hoàn toàn trong dữ liệu. Câu trả lời được lấy nguyên bản từ `QARecord.answer` và định dạng chuẩn qua `format_vocabulary_response()`. **Bỏ qua hoàn toàn LLM**, độ trễ $< 150ms$, bảo toàn 100% độ chính xác của từ điển.
+    - **`RAG_GENERATION` ($0.012 \le RRF < 0.033$):** Áp dụng cho các câu hỏi diễn đạt tự nhiên, hỏi đảo nghĩa Việt - Anh hoặc câu hỏi phức tạp. Chuyển sang Bước 7 để LLM tổng hợp và trả lời.
+    - **`NO_MATCH` ($RRF < 0.012$):** Không tìm thấy dữ liệu liên quan, hệ thống báo không có thông tin thay vì để LLM bịa đặt.
 
 #### Bước 7: Sinh Ngôn ngữ có Kiểm soát qua LangChain LCEL (RAG Generation)
 - **Tệp nguồn:** [src/llm/client.py](file:///c:/Users/User/Desktop/chatbox2.0/src/llm/client.py#L201-L237), [src/llm/prompts.py](file:///c:/Users/User/Desktop/chatbox2.0/src/llm/prompts.py#L11-L46)
@@ -458,7 +458,7 @@ Hiện tượng bịa đặt thông tin (Hallucination) là điểm yếu cố h
 
 ```mermaid
 flowchart TD
-    Q["Câu hỏi của người dùng"] --> L1["Lớp 1: Cổng Kiểm soát Ngưỡng RRF (Relevance Gate)<br/>Nếu Max(RRF) < 0.005 -> Từ chối ngay, KHÔNG gọi LLM"]
+    Q["Câu hỏi của người dùng"] --> L1["Lớp 1: Cổng Kiểm soát Ngưỡng RRF (Relevance Gate)<br/>Nếu Max(RRF) < 0.012 -> Từ chối ngay, KHÔNG gọi LLM"]
     L1 -- "Vượt qua ngưỡng" --> L2["Lớp 2: Fast-path DIRECT_MATCH<br/>Nếu là tra cứu từ vựng có sẵn -> Trả thẳng bản ghi gốc, KHÔNG qua LLM"]
     L2 -- "Cần diễn đạt RAG" --> L3["Lớp 3: Strict Grounding System Prompt & T=0.0<br/>Khóa chặt tri thức: CHỈ trả lời từ ngữ cảnh, ép câu mẫu từ chối"]
     L3 --> LLMGen["Mô hình Qwen2.5:7B sinh phản hồi"]
@@ -467,7 +467,7 @@ flowchart TD
 ```
 
 1. **Lớp 1: Cổng Kiểm soát Ngưỡng RRF (Relevance Gate):**
-   - Tại [src/chat/engine.py#L370-L382](file:///c:/Users/User/Desktop/chatbox2.0/src/chat/engine.py#L370-L382), nếu điểm RRF của tài liệu cao nhất $< 0.005$, hệ thống kết luận trong kho tri thức không có dữ liệu này. Chatbot lập tức phản hồi thông báo không tìm thấy mà **hoàn toàn không kích hoạt LLM**.
+   - Tại `src/retriever/hybrid_retriever.py` (`RAG_RRF_THRESHOLD = 0.012`) và `src/chat/engine.py`, nếu điểm RRF của tài liệu cao nhất $< 0.012$, hệ thống kết luận trong kho tri thức không có dữ liệu này. Chatbot lập tức phản hồi thông báo không tìm thấy mà **hoàn toàn không kích hoạt LLM**.
 2. **Lớp 2: Lối tắt Dữ liệu Gốc (`DIRECT_MATCH`):**
    - Đối với các câu hỏi tra từ vựng thông thường đã có trong từ điển, câu trả lời được lấy nguyên văn từ trường `QARecord.answer`. Vì không cho LLM cơ hội "viết lại", khả năng bịa đặt ở các câu hỏi này là **bằng 0%**.
 3. **Lớp 3: Strict Grounding System Prompt & Tham số $T=0.0$:**
@@ -530,8 +530,9 @@ Bảng dưới đây thống kê toàn bộ các file mã nguồn cốt lõi c�
 | 3 | `src/llm/prompts.py` | Generation | `SYSTEM_PROMPT`<br/>`build_context_string()`<br/>`get_langchain_prompt_template()` | L11-L46<br/>L55-L66<br/>L97-L109 | **Strict Grounding Prompt**: Khóa chặt tri thức của LLM, định dạng ngữ cảnh trích xuất và cung cấp template cho LangChain. |
 | 4 | `src/nlp/phobert_intent.py` | NLU & Semantics | `PhoBERTIntentClassifier`<br/>- `initialize()`<br/>- `_encode_sentence()`<br/>- `classify_intent()` | L81-L268<br/>L91-L125<br/>L126-L146<br/>L148-L267 | **Hiểu ý định tiếng Việt**: Nhúng vector 768 chiều qua PhoBERT-base-v2, so khớp Cosine Similarity với Prototype Centroids. |
 | 5 | `src/retriever/hybrid_retriever.py` | Retrieval Engine | `HybridRetriever`<br/>- `retrieve()`<br/>- `is_in_scope_domain()` | L90-L273<br/>L157-L272<br/>L28-L86 | **Truy xuất lai & Hợp nhất RRF**: Chạy song song BM25 và BGE-M3, tính điểm RRF $k=60$, phân loại DIRECT_MATCH hay RAG. |
-| 6 | `src/retriever/bm25_retriever.py` | Sparse Retrieval | `BM25Retriever`<br/>- `search()`<br/>- `_tokenize()` | L25-L160<br/>L85-L130<br/>L45-L70 | **Tìm kiếm từ khóa chính xác**: Dùng thuật toán BM25Okapi quét từ vựng, cấp độ A1/A2 và câu hỏi mẫu. |
-| 7 | `src/retriever/bge_chroma.py` | Dense Retrieval | `BGEChromaRetriever`<br/>- `search()`<br/>- `build_or_load_collection()` | L30-L220<br/>L120-L175<br/>L60-L115 | **Vector Database cục bộ**: Quản lý ChromaDB persistent trên ổ cứng, embed đa ngữ 1024 chiều qua BAAI/bge-m3. |
+| 6 | `src/retriever/bm25_retriever.py` | Sparse Retrieval | `BM25Retriever`<br/>- `search()`<br/>- `tokenize_for_bm25()` | L43-L106<br/>L77-L106<br/>L32-L40 | **Tìm kiếm từ khóa chính xác**: Dùng thuật toán BM25Okapi với token hóa song song có dấu & không dấu. |
+| 7 | `src/retriever/bge_chroma.py` | Dense Retrieval | `BGEChromaRetriever`<br/>- `search()`<br/>- `build_or_load_collection()` | L39-L533<br/>L489-L532<br/>L195-L274 | **Vector Database cục bộ**: Quản lý ChromaDB persistent trên ổ cứng (`cosine`), embed đa ngữ 1024 chiều qua BAAI/bge-m3. |
+| 7b | `src/retriever/lexical_matcher.py` | Lexical Fast-Path | `LexicalMatcher`<br/>- `match()`<br/>- `clean_conversational_fillers()` | L47-L289<br/>L133-L289<br/>L22-L44 | **So khớp từ khóa tức thì**: Khớp chính xác, không dấu, regex tra cứu Anh-Việt/Việt-Anh và Jaccard token. |
 | 8 | `src/chat/topic_tracker.py` | Context Management | `TopicTracker`<br/>- `resolve_query()`<br/>- `extract_target_word()` | L66-L410<br/>L310-L370<br/>L182-L291 | **Quản lý ngữ cảnh đa lượt**: Lưu giữ `active_word`, phân giải đại từ ("từ này", "nó") và kích hoạt bẫy câu hỏi mơ hồ. |
 | 9 | `src/chat/query_router.py` | Routing Gate | `QueryRouter`<br/>- `route()` | L20-L95<br/>L40-L90 | **Rẽ nhánh câu hỏi siêu tốc**: Điều phối 3 nhánh (Small Talk, Out of Scope, Vocab Query) trước khi vào pipeline RAG. |
 | 10 | `src/chat/small_talk_handler.py` | Fast Cache | `SmallTalkHandler`<br/>- `handle()` | L15-L85<br/>L30-L75 | **Phản hồi xã giao Sub-millisecond**: Trả lời chào hỏi, cảm ơn bằng cache mà không tiêu tốn GPU/RAM. |

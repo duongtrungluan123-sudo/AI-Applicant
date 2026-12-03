@@ -45,9 +45,11 @@ class UserRepository:
     """Truy vấn và quản trị tài khoản người dùng an toàn."""
 
     def __init__(self, db: Optional[AppDatabase] = None):
+        """Khởi tạo UserRepository gắn với kết nối AppDatabase."""
         self.db = db or app_db
 
     def _row_to_user(self, row: Any) -> Optional[User]:
+        """Ánh xạ một dòng kết quả SQLite sang đối tượng thực thể User."""
         if not row:
             return None
         return User(

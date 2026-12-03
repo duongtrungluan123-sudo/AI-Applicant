@@ -67,6 +67,7 @@ class TopicTracker:
     """Bộ theo dõi ngữ cảnh chủ đề và hội thoại nhiều lượt."""
 
     def __init__(self, records: Optional[List[QARecord]] = None, max_history_turns: int = 10):
+        """Khởi tạo bộ theo dõi chủ đề với giới hạn lịch sử hội thoại và từ điển từ vựng đã biết."""
         self.active_word: Optional[str] = None
         self.active_level: Optional[str] = None
         self.active_intent: Optional[str] = None

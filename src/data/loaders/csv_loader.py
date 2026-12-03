@@ -20,6 +20,7 @@ class CSVLoader(BaseFileLoader):
 
     @staticmethod
     def _read_csv_lines(file_path: Path) -> List[List[str]]:
+        """Đọc các dòng CSV, tự động dò bảng mã ký tự và dấu phân cách cột."""
         encodings = ["utf-8-sig", "utf-8", "cp1252", "latin-1"]
         raw_text = None
         for enc in encodings:
@@ -58,6 +59,7 @@ class CSVLoader(BaseFileLoader):
         file_hash: Optional[str] = None,
         start_index: int = 1
     ) -> List[QARecord]:
+        """Nạp và chuẩn hóa các dòng từ tệp CSV thành danh sách bản ghi QARecord."""
         f_hash = file_hash or compute_file_hash(file_path)
         rows = self._read_csv_lines(file_path)
         if not rows:

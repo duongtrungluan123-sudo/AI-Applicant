@@ -42,6 +42,7 @@ class IngestionManager:
     """Quản lý quy trình xác thực, nạp dữ liệu đa định dạng và cập nhật chỉ mục tìm kiếm."""
 
     def __init__(self, loader: Optional[QALoader] = None):
+        """Khởi tạo IngestionManager với QALoader và FileLoaderRouter đa định dạng."""
         self.loader = loader or QALoader()
         from src.data.loaders.router import FileLoaderRouter
         self.router = FileLoaderRouter()
@@ -121,6 +122,7 @@ class IngestionManager:
         is_replace = (norm_mode == "replace")
 
         def _notify(pct: float, msg: str):
+            """Ghi log tiến độ nạp dữ liệu và gọi callback cập nhật giao diện nếu có."""
             logger.info("[%d%%] %s", int(pct * 100), msg)
             if progress_callback:
                 progress_callback(pct, msg)

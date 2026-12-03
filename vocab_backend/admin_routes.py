@@ -1,5 +1,7 @@
-"""Admin routes for Knowledge Base Management, User Management, and System Diagnostics.
-Reuses BatchIngestionManager, ResourceManager, AuditRepository, and UserRepository without modifying existing files.
+"""Các route quản trị dành cho Quản lý cơ sở tri thức, Quản lý người dùng và Chẩn đoán hệ thống.
+
+Tái sử dụng `BatchIngestionManager`, `ResourceManager`, `AuditRepository` và `UserRepository`
+mà không làm thay đổi các module lõi hiện có.
 """
 
 from __future__ import annotations
@@ -35,29 +37,35 @@ batch_manager = BatchIngestionManager()
 
 
 # -------------------------------------------------------------
-# Request Schemas
+# Schema dữ liệu đầu vào cho API Quản trị
 # -------------------------------------------------------------
 class UpdateUserStatusRequest(BaseModel):
+    """Schema yêu cầu khóa hoặc mở khóa tài khoản người dùng."""
+
     is_active: bool
 
 
 class UpdateUserRoleRequest(BaseModel):
+    """Schema yêu cầu thay đổi vai trò tài khoản (user / admin)."""
+
     role: str = Field(..., pattern="^(user|admin)$")
 
 
 class ResetUserPasswordRequest(BaseModel):
+    """Schema yêu cầu đặt lại mật khẩu cho người dùng."""
+
     new_password: str = Field(..., min_length=6)
 
 
 # =============================================================
-# 1. USER & ACCOUNT MANAGEMENT (Migrated from app.py & admin_dashboard.py)
+# 1. QUẢN LÝ NGƯỜI DÙNG & TÀI KHOẢN
 # =============================================================
 @admin_router.get("/users/stats")
 def get_user_stats(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Summary metrics of user accounts: total, active users, active admins."""
+    """Thống kê tổng quan tài khoản người dùng: tổng số, người dùng hoạt động và admin hoạt động."""
     verify_actor_user_id_match(admin_user, user_id)
     stats_data = auth_service.user_repo.count_users()
     return stats_data
@@ -73,7 +81,7 @@ def get_users_list(
     offset: int = Query(0),
     admin_user: User = Depends(require_admin),
 ):
-    """Search and filter user accounts with role, active status, and pagination."""
+    """Tìm kiếm và lọc danh sách tài khoản người dùng theo vai trò, trạng thái và phân trang."""
     verify_actor_user_id_match(admin_user, user_id)
     clean_role = role.strip().lower() if role and role != "all" else None
     users = auth_service.user_repo.list_users(
@@ -96,7 +104,7 @@ def update_user_status(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Lock or unlock user account."""
+    """Khóa hoặc mở khóa tài khoản người dùng."""
     verify_actor_user_id_match(admin_user, user_id)
     if target_id == admin_user.id and not payload.is_active:
         raise HTTPException(
@@ -145,7 +153,7 @@ def update_user_role(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Change user role (user <-> admin). Protects against demoting the sole active admin."""
+    """Thay đổi vai trò người dùng (user <-> admin). Chặn hạ quyền admin hoạt động duy nhất."""
     verify_actor_user_id_match(admin_user, user_id)
     clean_role = payload.role.strip().lower()
 
@@ -187,7 +195,7 @@ def reset_user_password(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Admin resets a learner or admin password."""
+    """Admin đặt lại mật khẩu cho tài khoản học viên hoặc quản trị viên."""
     verify_actor_user_id_match(admin_user, user_id)
     target_user = auth_service.user_repo.get_by_id(target_id)
     if not target_user:
@@ -218,7 +226,7 @@ def delete_user_account(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Delete a user account and associated records. Protects against self-deletion and admin-deletion."""
+    """Xóa tài khoản người dùng và dữ liệu liên quan. Chặn tự xóa chính mình hoặc xóa admin."""
     verify_actor_user_id_match(admin_user, user_id)
     if target_id == admin_user.id:
         raise HTTPException(
@@ -260,14 +268,14 @@ def delete_user_account(
 
 
 # =============================================================
-# 2. KNOWLEDGE BASE & STORAGE METRICS (4 Independent Layers)
+# 2. CƠ SỞ TRI THỨC & CHỈ SỐ LƯU TRỮ (4 tầng lưu trữ độc lập)
 # =============================================================
 @admin_router.get("/metrics")
 def get_storage_metrics(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Inspect the 4 independent storage layers (JSONL disk, RAM records, ChromaDB, BM25)."""
+    """Kiểm tra 4 tầng lưu trữ độc lập (JSONL trên đĩa, bản ghi RAM, ChromaDB và BM25)."""
     verify_actor_user_id_match(admin_user, user_id)
     from vocab_backend.api_server import get_chat_engine
 
@@ -332,7 +340,7 @@ def get_active_sources(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """List knowledge sources currently ingested into the system."""
+    """Liệt kê các nguồn dữ liệu tri thức hiện đã được nạp vào hệ thống."""
     verify_actor_user_id_match(admin_user, user_id)
     results = []
 
@@ -371,7 +379,7 @@ async def upload_knowledge_files(
     files: List[UploadFile] = File(...),
     admin_user: User = Depends(require_admin),
 ):
-    """Multi-format batch ingestion for knowledge base (PDF, Word, Excel, CSV, SQLite)."""
+    """Nạp hàng loạt đa định dạng vào cơ sở tri thức (Excel, CSV, PDF)."""
     verify_actor_user_id_match(admin_user, user_id)
     from vocab_backend.api_server import get_chat_engine
 
@@ -580,7 +588,7 @@ def clear_knowledge_base(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Reset knowledge base (Danger Zone operation)."""
+    """Đặt lại toàn bộ cơ sở tri thức (thao tác vùng nguy hiểm)."""
     verify_actor_user_id_match(admin_user, user_id)
     from vocab_backend.api_server import get_chat_engine
 
@@ -611,7 +619,7 @@ def delete_knowledge_source(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Delete a specific knowledge source from ChromaDB, JSONL, and manifest."""
+    """Xóa một nguồn tri thức cụ thể khỏi ChromaDB, JSONL và tệp manifest."""
     verify_actor_user_id_match(admin_user, user_id)
     from vocab_backend.api_server import get_chat_engine
 
@@ -641,14 +649,14 @@ def delete_knowledge_source(
 
 
 # =============================================================
-# 3. TELEMETRY, OLLAMA STATUS & AUDIT LOGS
+# 3. ĐO LƯỜNG HỆ THỐNG, TRẠNG THÁI OLLAMA & NHẬT KÝ KIỂM TOÁN
 # =============================================================
 @admin_router.get("/telemetry")
 def get_system_telemetry(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Get system telemetry (VRAM GPU, RAM, CPU threads, ResourceState)."""
+    """Lấy thông số tài nguyên hệ thống (VRAM GPU, RAM, luồng CPU, ResourceState)."""
     verify_actor_user_id_match(admin_user, user_id)
     rm = get_resource_manager()
 
@@ -678,7 +686,7 @@ def get_ollama_status(
     user_id: Optional[int] = Query(None),
     admin_user: User = Depends(require_admin),
 ):
-    """Check Ollama service status, installed models, and running models."""
+    """Kiểm tra trạng thái dịch vụ Ollama, danh sách mô hình đã cài đặt và đang chạy."""
     verify_actor_user_id_match(admin_user, user_id)
     clean_url = (settings.OLLAMA_BASE_URL or "http://localhost:11434").rstrip("/")
     status_data = {
@@ -719,7 +727,7 @@ def get_audit_logs(
     limit: int = Query(50),
     admin_user: User = Depends(require_admin),
 ):
-    """Get recent audit logs for security and compliance review."""
+    """Lấy danh sách nhật ký kiểm toán gần nhất phục vụ rà soát bảo mật và tuân thủ."""
     verify_actor_user_id_match(admin_user, user_id)
     logs = [l.to_dict() for l in audit_repo.list_logs(limit=limit)]
     return {"logs": logs}

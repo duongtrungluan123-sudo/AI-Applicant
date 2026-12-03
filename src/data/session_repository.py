@@ -26,6 +26,7 @@ class UserSession:
     revoked_at: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
+        """Chuyển đổi thông tin phiên đăng nhập sang từ điển (không bao gồm token_hash)."""
         return {
             "id": self.id,
             "user_id": self.user_id,
@@ -42,11 +43,13 @@ class SessionRepository:
     _SECRET_KEY_NAME = "auth_token_secret"
 
     def __init__(self, db: Optional[AppDatabase] = None):
+        """Khởi tạo SessionRepository gắn với kết nối AppDatabase và khóa bảo vệ secret."""
         self.db = db or app_db
         self._secret_lock = threading.Lock()
         self._cached_secret: Optional[bytes] = None
 
     def _row_to_session(self, row: Any) -> Optional[UserSession]:
+        """Ánh xạ một dòng kết quả SQLite sang đối tượng thực thể UserSession."""
         if not row:
             return None
         return UserSession(

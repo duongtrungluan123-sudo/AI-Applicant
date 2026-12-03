@@ -1,5 +1,6 @@
-"""Conversation and Chat History routes for Vocab Web Application.
-Enforces Bearer Access Token authentication and strict user_id ownership isolation.
+"""Các route quản lý cuộc hội thoại và lịch sử chat cho ứng dụng web tra cứu từ vựng.
+
+Áp dụng xác thực Bearer Access Token và cô lập chặt chẽ quyền sở hữu theo `user_id`.
 """
 
 from __future__ import annotations
@@ -21,17 +22,21 @@ conv_repo = ConversationRepository()
 
 
 class CreateConversationRequest(BaseModel):
+    """Schema dữ liệu đầu vào khi tạo cuộc hội thoại mới."""
+
     user_id: Optional[int] = None
     title: Optional[str] = "Cuộc trò chuyện mới"
 
 
 class RenameConversationRequest(BaseModel):
+    """Schema dữ liệu đầu vào khi đổi tên cuộc hội thoại."""
+
     user_id: Optional[int] = None
     title: str = Field(..., min_length=1)
 
 
 def get_conversation_time_group(iso_timestamp: Optional[str]) -> str:
-    """Classify conversation by time: Hôm nay, 7 ngày gần đây, Trước đó."""
+    """Phân loại cuộc hội thoại theo mốc thời gian: 'Hôm nay', '7 ngày gần đây', hoặc 'Trước đó'."""
     if not iso_timestamp:
         return "Trước đó"
     try:
@@ -55,12 +60,12 @@ def list_conversations(
     limit: int = Query(50, ge=1, le=100),
     current_user: User = Depends(get_current_user),
 ):
-    """List conversations for authenticated user, organized by pinned and time groups."""
+    """Liệt kê các cuộc hội thoại của người dùng đã xác thực, phân nhóm theo ghim và thời gian."""
     actor_user_id = verify_actor_user_id_match(current_user, user_id)
     raw_convs = conv_repo.list_conversations(user_id=actor_user_id, limit=limit)
     valid_convs = [c for c in raw_convs if c.message_count > 0]
 
-    # Search filter
+    # Lọc theo từ khóa tìm kiếm nếu có
     if search and search.strip():
         q = search.strip().lower()
         valid_convs = [c for c in valid_convs if q in c.title.lower()]
@@ -92,7 +97,7 @@ def create_conversation(
     payload: CreateConversationRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Create a new conversation session for authenticated user."""
+    """Tạo một phiên cuộc hội thoại mới cho người dùng đã xác thực."""
     actor_user_id = verify_actor_user_id_match(current_user, payload.user_id)
     try:
         conv = conv_repo.create_conversation(
@@ -114,7 +119,7 @@ def get_conversation_messages(
     user_id: Optional[int] = Query(None),
     current_user: User = Depends(get_current_user),
 ):
-    """Get all messages for a specific conversation owned by authenticated user."""
+    """Lấy toàn bộ tin nhắn của một cuộc hội thoại thuộc sở hữu của người dùng đã xác thực."""
     actor_user_id = verify_actor_user_id_match(current_user, user_id)
     conv = conv_repo.get_conversation(user_id=actor_user_id, conversation_id=conv_id)
     if not conv:
@@ -150,7 +155,7 @@ def rename_conversation(
     payload: RenameConversationRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Rename a conversation owned by authenticated user."""
+    """Đổi tên cuộc hội thoại thuộc sở hữu của người dùng đã xác thực."""
     actor_user_id = verify_actor_user_id_match(current_user, payload.user_id)
     updated = conv_repo.update_title(user_id=actor_user_id, conversation_id=conv_id, new_title=payload.title)
     if not updated:
@@ -164,7 +169,7 @@ def toggle_pin_conversation(
     user_id: Optional[int] = Query(None),
     current_user: User = Depends(get_current_user),
 ):
-    """Toggle pinned status for a conversation owned by authenticated user."""
+    """Bật hoặc tắt trạng thái ghim của cuộc hội thoại thuộc sở hữu người dùng."""
     actor_user_id = verify_actor_user_id_match(current_user, user_id)
     conv = conv_repo.get_conversation(user_id=actor_user_id, conversation_id=conv_id)
     if not conv:
@@ -181,7 +186,7 @@ def delete_conversation(
     user_id: Optional[int] = Query(None),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete a conversation owned by authenticated user."""
+    """Xóa một cuộc hội thoại thuộc sở hữu của người dùng đã xác thực."""
     actor_user_id = verify_actor_user_id_match(current_user, user_id)
     deleted = conv_repo.delete_conversation(user_id=actor_user_id, conversation_id=conv_id)
     if not deleted:
@@ -199,7 +204,7 @@ def clear_all_history(
     user_id: Optional[int] = Query(None),
     current_user: User = Depends(get_current_user),
 ):
-    """Clear all chat history for authenticated user."""
+    """Xóa toàn bộ lịch sử hội thoại của người dùng đã xác thực."""
     actor_user_id = verify_actor_user_id_match(current_user, user_id)
     count = conv_repo.clear_user_history(user_id=actor_user_id)
     try:

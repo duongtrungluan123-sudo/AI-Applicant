@@ -34,6 +34,7 @@ class Message:
             return {}
 
     def to_dict(self) -> Dict[str, Any]:
+        """Chuyển đổi thực thể tin nhắn hội thoại sang từ điển đã giải mã metadata."""
         return {
             "id": self.id,
             "conversation_id": self.conversation_id,
@@ -58,6 +59,7 @@ class Conversation:
     is_pinned: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
+        """Chuyển đổi thông tin cuộc hội thoại sang từ điển trả về cho giao diện/API."""
         return {
             "id": self.id,
             "user_id": self.user_id,
@@ -74,6 +76,7 @@ class ConversationRepository:
     """Quản lý lưu trữ và cách ly dữ liệu hội thoại theo từng tài khoản."""
 
     def __init__(self, db: Optional[AppDatabase] = None):
+        """Khởi tạo kho lưu trữ cuộc hội thoại gắn với kết nối AppDatabase."""
         self.db = db or app_db
 
     def create_conversation(

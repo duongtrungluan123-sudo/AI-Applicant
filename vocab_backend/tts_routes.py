@@ -18,6 +18,8 @@ tts_router = APIRouter(prefix="/api/tts", tags=["tts"])
 
 
 class SynthesizeRequest(BaseModel):
+    """Schema dữ liệu đầu vào cho yêu cầu tổng hợp giọng nói TTS."""
+
     text: str = Field(..., min_length=1, max_length=300, description="Từ vựng hoặc câu tiếng Anh cần phát âm")
     voice: Optional[str] = Field("af_heart", description="Tên giọng đọc (mặc định: af_heart)")
     speed: Optional[float] = Field(1.0, ge=0.5, le=2.0, description="Tốc độ phát âm (0.5 - 2.0)")

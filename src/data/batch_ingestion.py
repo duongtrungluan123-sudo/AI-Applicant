@@ -32,6 +32,8 @@ logger = logging.getLogger(__name__)
 
 
 class FileStatus(str, Enum):
+    """Trạng thái xử lý của từng tệp riêng lẻ trong quy trình nạp hàng loạt."""
+
     QUEUED = "QUEUED"
     VALIDATING = "VALIDATING"
     PROCESSING = "PROCESSING"
@@ -42,6 +44,8 @@ class FileStatus(str, Enum):
 
 
 class BatchStatus(str, Enum):
+    """Trạng thái tổng thể của một đợt nạp dữ liệu nhiều tệp."""
+
     SUCCESS = "SUCCESS"
     PARTIAL_SUCCESS = "PARTIAL SUCCESS"
     FAILED = "FAILED"
@@ -66,6 +70,7 @@ class FileIngestionResult:
     elapsed_seconds: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
+        """Chuyển đổi kết quả xử lý từng tệp sang từ điển phục vụ lưu log hoặc trả API."""
         return {
             "file_name": self.file_name,
             "file_path": self.file_path,
@@ -143,6 +148,7 @@ class BatchIngestionManager:
         loader: Optional[QALoader] = None,
         manifest_path: Optional[Path] = None,
     ):
+        """Khởi tạo bộ điều phối nạp hàng loạt với router định dạng, QALoader và đường dẫn manifest."""
         self.router = router or FileLoaderRouter()
         self.loader = loader or QALoader()
         self.manifest_path = manifest_path or (settings.PROCESSED_DATA_DIR / "sources_manifest.json")

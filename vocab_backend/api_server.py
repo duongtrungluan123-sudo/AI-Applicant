@@ -1,11 +1,11 @@
-"""FastAPI server for the Modern Vocabulary Web Application.
+"""Máy chủ FastAPI cho ứng dụng web tra cứu từ vựng tiếng Anh hiện đại.
 
-Provides REST endpoints for:
-- Chatbot vocabulary lookup with the required prefix 'Từ bạn tìm kiếm: <word>'
-- User-bound session tracker isolation (khóa phiên gắn với người dùng xác thực)
-- CEFR level filtering & dynamic vocabulary discovery
-- Fast autocomplete search across vocabulary items
-- Serving the built modern frontend SPA
+Cung cấp các REST API endpoint cho:
+- Tra cứu từ vựng qua Chatbot kèm tiền tố chuẩn 'Từ bạn tìm kiếm: <word>'
+- Cô lập tracker theo phiên gắn với người dùng đã xác thực
+- Lọc theo trình độ CEFR và khám phá từ vựng ngẫu nhiên theo cấp độ
+- Tìm kiếm gợi ý tự động (autocomplete) tốc độ cao
+- Phục vụ ứng dụng frontend SPA đã build
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def clear_user_trackers(user_id: Optional[int] = None) -> int:
 
 
 def reload_records():
-    """Invalidate memory cache, reload records from disk, and refresh active trackers."""
+    """Xóa cache bộ nhớ, nạp lại bản ghi từ đĩa và đồng bộ lại các tracker đang hoạt động."""
     global _RECORDS_CACHE, _WORD_INDEX
     _RECORDS_CACHE = None
     _WORD_INDEX.clear()
@@ -146,13 +146,14 @@ def reload_records():
 
 
 def get_records():
+    """Tải và lưu cache danh sách bản ghi từ vựng hợp lệ kèm chỉ mục tra cứu nhanh theo từ."""
     global _RECORDS_CACHE, _WORD_INDEX
     if _RECORDS_CACHE is None:
         try:
             from src.data.loader import QALoader
             loader = QALoader()
             all_recs = loader.get_or_create_records()
-            # Retain all valid records with question & answer (supporting any CEFR/custom level)
+            # Giữ lại toàn bộ bản ghi hợp lệ có đủ câu hỏi & câu trả lời (hỗ trợ mọi cấp độ CEFR/tùy chỉnh)
             _RECORDS_CACHE = [
                 r for r in all_recs
                 if getattr(r, "question", "") and getattr(r, "answer", "")
@@ -175,11 +176,13 @@ def get_records():
 
 
 def get_word_index() -> Dict[str, Any]:
+    """Trả về bảng chỉ mục tra cứu từ vựng nhanh trong bộ nhớ."""
     get_records()
     return _WORD_INDEX
 
 
 def get_chat_engine():
+    """Lấy hoặc khởi tạo singleton ChatEngine dùng chung cho toàn máy chủ API."""
     global _CHAT_ENGINE
     if _CHAT_ENGINE is None:
         try:
@@ -215,15 +218,18 @@ def get_or_create_tracker(session_id: str, user_id: Optional[int] = None):
 
 @app.on_event("startup")
 async def startup_event():
+    """Nạp trước dữ liệu từ vựng và khởi tạo TTS engine khi máy chủ FastAPI khởi động."""
     get_records()
     from src.tts.engine import get_tts_engine
     get_tts_engine()
 
 
 # ---------------------------------------------------------
-# Request / Response Schemas
+# Schema dữ liệu Request / Response
 # ---------------------------------------------------------
 class ChatRequest(BaseModel):
+    """Schema dữ liệu đầu vào cho yêu cầu hỏi đáp từ vựng đồng bộ."""
+
     query: str = Field(..., min_length=1, description="Question or vocabulary word")
     level: str = Field("Tất cả", description="Filter CEFR level: 'Tất cả', 'A1', 'A2'")
     conversation_id: Optional[str] = "default_session"
@@ -231,10 +237,11 @@ class ChatRequest(BaseModel):
 
 
 # ---------------------------------------------------------
-# API Endpoints
+# Các API Endpoint chính
 # ---------------------------------------------------------
 @app.get("/api/health")
 def health_check():
+    """Kiểm tra trạng thái sức khỏe máy chủ API, ChatEngine và số lượng bản ghi đã nạp."""
     engine = get_chat_engine()
     return {
         "status": "ok",
@@ -249,9 +256,10 @@ async def chat_endpoint(
     payload: ChatRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Process user vocabulary query under authenticated user-bound session key.
-    Guarantees that the response begins with:
-    'Từ bạn tìm kiếm: <word>'
+    """Xử lý câu hỏi tra cứu từ vựng theo khóa phiên gắn với người dùng đã xác thực.
+
+    Đảm bảo phản hồi hợp lệ bắt đầu bằng tiền tố chuẩn: 'Từ bạn tìm kiếm: <word>'
+    hoặc 'Từ tiếng Anh phù hợp: <word>'.
     """
     actor_user_id = verify_actor_user_id_match(
         current_user,
@@ -376,7 +384,7 @@ def search_words(
     level: Optional[str] = Query(None),
     limit: int = Query(10, ge=1, le=50),
 ):
-    """Fast prefix & substring autocomplete search across A1–A2 vocabulary."""
+    """Tìm kiếm gợi ý tự động (prefix và chuỗi con) trên kho từ vựng."""
     query_clean = q.strip().lower()
     records = get_records()
     results = []
@@ -436,7 +444,7 @@ def search_words(
 
 @app.get("/api/words/detail/{word}", dependencies=[Depends(get_current_user)])
 def get_word_detail(word: str):
-    """Get full structured details for a specific vocabulary word."""
+    """Lấy thông tin cấu trúc đầy đủ cho một từ vựng tiếng Anh cụ thể."""
     clean_word = word.strip().lower()
     rec = get_word_index().get(clean_word)
     if not rec:
@@ -459,7 +467,7 @@ def get_word_detail(word: str):
 
 @app.get("/api/words/levels", dependencies=[Depends(get_current_user)])
 def get_available_levels():
-    """Get dynamic list of CEFR levels present in qa_records.jsonl without hardcoding."""
+    """Lấy danh sách cấp độ CEFR thực tế có trong `qa_records.jsonl` kèm số lượng từng cấp."""
     records = get_records()
     unique_levels = {
         (getattr(r, "level", "") or "").strip().upper()
@@ -486,7 +494,7 @@ def discover_words(
     level: Optional[str] = Query("A1"),
     count: int = Query(6, ge=1, le=20),
 ):
-    """Get a set of discovery words for any given level present in the knowledge base."""
+    """Lấy ngẫu nhiên danh sách từ vựng khám phá theo cấp độ có trong cơ sở tri thức."""
     records = get_records()
     eff_count = count if isinstance(count, int) else 6
     eff_level = level if isinstance(level, str) else "A1"
@@ -518,6 +526,7 @@ if FRONTEND_DIST.exists():
 
     @app.get("/favicon.ico", include_in_schema=False)
     async def favicon_ico():
+        """Phục vụ tệp biểu tượng `favicon.ico` của ứng dụng frontend."""
         ico_path = FRONTEND_DIST / "favicon.ico"
         if ico_path.exists():
             return FileResponse(
@@ -529,6 +538,7 @@ if FRONTEND_DIST.exists():
 
     @app.get("/favicon.svg", include_in_schema=False)
     async def favicon_svg():
+        """Phục vụ tệp biểu tượng `favicon.svg` của ứng dụng frontend."""
         svg_path = FRONTEND_DIST / "favicon.svg"
         if svg_path.exists():
             return FileResponse(
@@ -540,6 +550,7 @@ if FRONTEND_DIST.exists():
 
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
+        """Phục vụ tệp tĩnh hoặc fallback về `index.html` cho định tuyến SPA."""
         if full_path == "api" or full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API endpoint not found.")
         dist_root = FRONTEND_DIST.resolve()

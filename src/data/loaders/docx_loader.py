@@ -82,6 +82,7 @@ class DocxLoader(BaseFileLoader):
         file_hash: Optional[str] = None,
         start_index: int = 1
     ) -> List[QARecord]:
+        """Nạp bảng dữ liệu và đoạn văn từ tệp Word (.docx) thành danh sách bản ghi QARecord."""
         f_hash = file_hash or compute_file_hash(file_path)
         records: List[QARecord] = []
 

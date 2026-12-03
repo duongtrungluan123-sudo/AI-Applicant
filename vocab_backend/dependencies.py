@@ -1,4 +1,4 @@
-"""FastAPI Security Dependencies for Access Token Verification and RBAC Enforcement."""
+"""Các dependency bảo mật FastAPI phục vụ xác thực Access Token và kiểm soát phân quyền RBAC."""
 
 from __future__ import annotations
 

@@ -36,6 +36,7 @@ class AuthService:
         db: Optional[AppDatabase] = None,
         session_repo: Optional[SessionRepository] = None,
     ):
+        """Khởi tạo dịch vụ xác thực với các repository người dùng, nhật ký kiểm toán và phiên."""
         database = db or app_db
         self.user_repo = user_repo or UserRepository(db=database)
         self.audit_repo = audit_repo or AuditRepository(db=database)

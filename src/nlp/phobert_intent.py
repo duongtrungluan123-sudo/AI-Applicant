@@ -103,6 +103,7 @@ def segment_vietnamese_text(text: str, use_pyvi: Optional[bool] = None) -> str:
     hyphen_tokens: Dict[str, str] = {}
 
     def _protect_hyphen(match: re.Match) -> str:
+        """Thay thế tạm thời từ tiếng Anh có dấu gạch nối bằng placeholder trước khi tách từ."""
         placeholder = f"__ENHYPHEN{len(hyphen_tokens)}__"
         hyphen_tokens[placeholder] = match.group(0)
         return placeholder
@@ -183,6 +184,7 @@ class PhoBERTIntentClassifier:
     """Lớp phân loại ý định dựa trên biểu diễn vector ngữ nghĩa của PhoBERT-base-v2."""
 
     def __init__(self, model_name: Optional[str] = None, use_word_segmentation: bool = True):
+        """Khởi tạo bộ phân loại ý định PhoBERT với tên mô hình và tùy chọn tách từ tiếng Việt."""
         self.model_name = model_name or settings.PHOBERT_MODEL_NAME
         self.use_word_segmentation = use_word_segmentation
         self.tokenizer = None

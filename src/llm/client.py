@@ -40,6 +40,7 @@ class OllamaClient:
         model: Optional[str] = None,
         timeout: Optional[float] = None
     ):
+        """Khởi tạo OllamaClient với địa chỉ URL, tên mô hình và thời gian chờ cấu hình."""
         self.base_url = (base_url or settings.OLLAMA_BASE_URL).rstrip("/")
         self.model = model or settings.OLLAMA_MODEL
         self.timeout = timeout or settings.OLLAMA_TIMEOUT_SECONDS

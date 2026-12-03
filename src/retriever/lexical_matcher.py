@@ -48,6 +48,7 @@ class LexicalMatcher:
     """Lớp thực hiện so khớp từ vựng theo quy tắc và từ khóa."""
 
     def __init__(self, records: List[QARecord]):
+        """Khởi tạo LexicalMatcher và xây dựng ngay các bảng ánh xạ tra cứu nhanh."""
         self.records = records
         self._rebuild_maps()
 

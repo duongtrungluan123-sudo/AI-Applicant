@@ -50,6 +50,7 @@ class SmallTalkHandler:
     )
 
     def __init__(self, json_path: Optional[Path] = None):
+        """Khởi tạo bộ xử lý Small Talk và nạp các mẫu câu giao tiếp xã giao từ JSON."""
         self.json_path = json_path or settings.EXCEPTION_INTENTS_PATH
         self.intent_rules: List[Dict] = []
         self.lookup_map: Dict[str, Tuple[str, str]] = {}

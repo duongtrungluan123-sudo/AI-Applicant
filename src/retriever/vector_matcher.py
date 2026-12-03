@@ -26,6 +26,7 @@ class VectorMatcher:
     """Lớp chịu trách nhiệm lập chỉ mục và tìm kiếm vector tương đồng."""
 
     def __init__(self, records: List[QARecord], embeddings_path: Optional[Path] = None):
+        """Khởi tạo VectorMatcher với danh sách bản ghi và đường dẫn lưu ma trận embedding cục bộ."""
         self.records = records
         self.embeddings_path = embeddings_path or settings.EMBEDDINGS_PATH
         self.model = None

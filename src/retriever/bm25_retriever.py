@@ -44,6 +44,7 @@ class BM25Retriever:
     """Lớp quản lý chỉ mục và tìm kiếm BM25."""
 
     def __init__(self, records: List[QARecord]):
+        """Khởi tạo BM25Retriever và xây dựng chỉ mục từ danh sách bản ghi tri thức."""
         self.records = records
         self.bm25: Optional[BM25Okapi] = None
         self._build_index()

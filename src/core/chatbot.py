@@ -20,6 +20,7 @@ class ChatbotEngine(ChatEngine):
         retriever: Optional[HybridRetriever] = None,
         llm_client: Optional[OllamaClient] = None
     ):
+        """Khởi tạo ChatbotEngine bằng cách ủy quyền sang lớp cha ChatEngine."""
         super().__init__(
             records=records,
             retriever=retriever,

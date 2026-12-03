@@ -72,6 +72,7 @@ class QueryRouter:
         small_talk_handler: Optional[SmallTalkHandler] = None,
         json_path: Optional[Path] = None,
     ):
+        """Khởi tạo bộ định tuyến câu hỏi và nạp các quy tắc ngoài phạm vi từ tệp cấu hình."""
         self.small_talk_handler = small_talk_handler or SmallTalkHandler(json_path=json_path)
         self.json_path = json_path or settings.EXCEPTION_INTENTS_PATH
         self.out_of_scope_patterns: List[str] = []

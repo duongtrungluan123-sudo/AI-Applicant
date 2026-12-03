@@ -113,6 +113,7 @@ class AppDatabase:
     """Quản lý kết nối SQLite thread-safe cho cơ sở dữ liệu ứng dụng."""
 
     def __init__(self, db_path: Optional[Union[str, Path]] = None):
+        """Khởi tạo đối tượng quản lý CSDL SQLite và tự động thiết lập bảng khi khởi động."""
         if db_path is not None:
             self.db_path = Path(db_path)
         else:

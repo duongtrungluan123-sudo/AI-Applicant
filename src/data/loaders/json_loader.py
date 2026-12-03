@@ -74,6 +74,7 @@ class JSONLoader(BaseFileLoader):
         file_hash: Optional[str] = None,
         start_index: int = 1
     ) -> List[QARecord]:
+        """Đọc tệp JSON hoặc JSONL và chuyển đổi từng phần tử thành danh sách QARecord."""
         f_hash = file_hash or compute_file_hash(file_path)
         ext = file_path.suffix.lower().lstrip(".")
         records: List[QARecord] = []

@@ -17,6 +17,7 @@ class ExcelLoader(BaseFileLoader):
     SUPPORTED_EXTENSIONS = ["xlsx"]
 
     def __init__(self, qa_loader: Optional[QALoader] = None):
+        """Khởi tạo ExcelLoader sử dụng thực thể QALoader cho định dạng bảng tính."""
         self.qa_loader = qa_loader or QALoader()
 
     def load(
@@ -25,6 +26,7 @@ class ExcelLoader(BaseFileLoader):
         file_hash: Optional[str] = None,
         start_index: int = 1
     ) -> List[QARecord]:
+        """Đọc tệp Excel (.xlsx) và gán mã định danh bản ghi ổn định kèm tên nguồn."""
         f_hash = file_hash or compute_file_hash(file_path)
         records = self.qa_loader.load_from_excel(file_path)
 

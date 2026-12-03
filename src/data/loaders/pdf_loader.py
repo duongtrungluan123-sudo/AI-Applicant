@@ -188,6 +188,7 @@ class PDFLoader(BaseFileLoader):
         file_hash: Optional[str] = None,
         start_index: int = 1
     ) -> List[QARecord]:
+        """Trích xuất văn bản theo trang từ tệp PDF và phân tách thành các bản ghi QARecord."""
         file_path = Path(file_path)
         f_hash = file_hash or compute_file_hash(file_path)
 

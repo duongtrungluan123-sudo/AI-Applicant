@@ -20,6 +20,7 @@ class TextLoader(BaseFileLoader):
 
     @staticmethod
     def _read_text_content(file_path: Path) -> str:
+        """Đọc toàn bộ nội dung văn bản từ tệp với cơ chế thử nhiều bảng mã phổ biến."""
         encodings = ["utf-8-sig", "utf-8", "cp1252", "latin-1"]
         for enc in encodings:
             try:
@@ -35,6 +36,7 @@ class TextLoader(BaseFileLoader):
         file_hash: Optional[str] = None,
         start_index: int = 1
     ) -> List[QARecord]:
+        """Phân tích tệp văn bản thuần (.txt, .md) theo cặp Hỏi/Đáp hoặc đoạn văn thành QARecord."""
         f_hash = file_hash or compute_file_hash(file_path)
         content = self._read_text_content(file_path)
         if not content.strip():

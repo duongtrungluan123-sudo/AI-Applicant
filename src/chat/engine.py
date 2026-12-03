@@ -48,6 +48,7 @@ class ChatEngine:
         small_talk_handler: Optional[SmallTalkHandler] = None,
         query_router: Optional[QueryRouter] = None,
     ):
+        """Khởi tạo ChatEngine và các thành phần định tuyến, theo dõi chủ đề, truy xuất, phân loại ý định và LLM."""
         # 0. Bộ điều phối Query Router và xử lý Small Talk (Architecture Lock)
         self.small_talk_handler = small_talk_handler or exception_handler or SmallTalkHandler()
         self.exception_handler = self.small_talk_handler
@@ -76,14 +77,17 @@ class ChatEngine:
 
     @property
     def hybrid_retriever(self) -> HybridRetriever:
+        """Trả về bộ truy xuất lai HybridRetriever đang được ChatEngine sử dụng."""
         return self.retriever
 
     @property
     def bge_retriever(self):
+        """Trả về bộ truy xuất vector ngữ nghĩa BGE-M3/ChromaDB thành phần."""
         return self.retriever.bge_chroma
 
     @property
     def bm25_retriever(self):
+        """Trả về bộ truy xuất từ khóa BM25 thành phần."""
         return self.retriever.bm25_retriever
 
     def warm_up(self) -> None:
@@ -872,6 +876,7 @@ def start_engine_warmup() -> None:
         _shared_engine_future = fut
 
     def _worker():
+        """Hàm thực thi trong luồng nền để khởi tạo và làm nóng singleton ChatEngine."""
         global _shared_engine_instance, _shared_warmup_error
         try:
             t0 = time.perf_counter()

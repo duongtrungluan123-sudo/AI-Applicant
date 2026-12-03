@@ -29,6 +29,8 @@ logger = logging.getLogger(__name__)
 # ==============================================================================
 
 class ResourceState(str, Enum):
+    """Liệt kê các trạng thái vận hành tài nguyên của hệ thống (Chat và Indexing)."""
+
     CHAT_READY = "CHAT_READY"              # Chatbot sẵn sàng, ưu tiên Qwen trên GPU, BGE trên CPU
     INDEXING_CPU = "INDEXING_CPU"          # Đang nạp dữ liệu trên CPU, Chatbot vẫn phục vụ an toàn
     INDEXING_GPU = "INDEXING_GPU"          # Đang nạp batch lớn trên GPU, Qwen tạm thời được unload
@@ -49,6 +51,7 @@ class IndexAccessCoordinator:
     """
 
     def __init__(self):
+        """Khởi tạo các biến đếm và khóa đồng bộ cho bộ điều phối Reader-Writer Lock."""
         self._lock = threading.Lock()
         self._condition = threading.Condition(self._lock)
         self._readers: int = 0
@@ -148,6 +151,7 @@ class EmbeddingModelManager:
     """Quản lý một đối tượng mô hình BGE-M3 duy nhất, điều phối nạp và giải phóng CUDA an toàn."""
 
     def __init__(self, model_name: Optional[str] = None):
+        """Khởi tạo bộ quản lý mô hình embedding dùng chung ở chế độ CPU mặc định."""
         self.model_name = model_name or settings.BGE_M3_MODEL_NAME
         self._model = None
         self._current_device: str = "cpu"
@@ -157,9 +161,11 @@ class EmbeddingModelManager:
 
     @property
     def current_device(self) -> str:
+        """Trả về tên thiết bị hiện tại đang giữ mô hình embedding ('cpu' hoặc 'cuda')."""
         return self._current_device
 
     def is_loaded(self) -> bool:
+        """Kiểm tra mô hình embedding đã được nạp vào bộ nhớ hay chưa."""
         return self._model is not None
 
     def get_model(self, preferred_device: Optional[str] = None):
@@ -305,6 +311,8 @@ class HardwareTelemetry:
         if platform.system() == "Windows":
             try:
                 class MEMORYSTATUSEX(ctypes.Structure):
+                    """Cấu trúc Win32 `MEMORYSTATUSEX` dùng để đọc thông số RAM vật lý và ảo."""
+
                     _fields_ = [
                         ("dwLength", ctypes.c_ulong),
                         ("dwMemoryLoad", ctypes.c_ulong),
@@ -362,6 +370,7 @@ class ResourceManager:
     _init_lock = threading.Lock()
 
     def __new__(cls, *args, **kwargs):
+        """Đảm bảo tạo và trả về duy nhất một thực thể singleton ResourceManager."""
         with cls._init_lock:
             if cls._instance is None:
                 cls._instance = super().__new__(cls)
@@ -369,6 +378,7 @@ class ResourceManager:
             return cls._instance
 
     def __init__(self):
+        """Khởi tạo các thành phần điều phối tài nguyên, khóa chỉ mục và đo lường phần cứng một lần."""
         if self._initialized:
             return
 

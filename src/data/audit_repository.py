@@ -26,6 +26,7 @@ class AuditLog:
     created_at: str
 
     def to_dict(self) -> Dict[str, Any]:
+        """Chuyển đổi bản ghi nhật ký kiểm toán sang dạng từ điển JSON."""
         return {
             "id": self.id,
             "actor_id": self.actor_id,
@@ -43,6 +44,7 @@ class AuditRepository:
     """Truy vấn và ghi nhật ký kiểm toán hệ thống."""
 
     def __init__(self, db: Optional[AppDatabase] = None):
+        """Khởi tạo kho lưu trữ nhật ký kiểm toán gắn với kết nối AppDatabase."""
         self.db = db or app_db
 
     def log(

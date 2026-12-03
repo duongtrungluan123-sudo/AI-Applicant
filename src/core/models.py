@@ -48,6 +48,7 @@ class QARecord:
         normalized_question: str = "",
         id: Optional[str] = None
     ):
+        """Khởi tạo một bản ghi Q&A từ vựng kèm metadata và hỗ trợ bí danh `id` cũ."""
         self.record_id = record_id or id or ""
         self.word = word
         self.sheet = sheet
@@ -60,10 +61,12 @@ class QARecord:
     # Hỗ trợ backward compatibility với code cũ (id = record_id, difficulty = level)
     @property
     def id(self) -> str:
+        """Trả về mã định danh `record_id` để tương thích ngược với thuộc tính `id`."""
         return self.record_id
 
     @property
     def difficulty(self) -> str:
+        """Trả về cấp độ CEFR (`level`) để tương thích ngược với thuộc tính `difficulty`."""
         return self.level
 
 
@@ -148,22 +151,27 @@ class ChatResponse:
     # Thuộc tính tương thích backward với code cũ
     @property
     def confidence_score(self) -> float:
+        """Trả về điểm RRF tương thích ngược với thuộc tính `confidence_score`."""
         return self.rrf_score
 
     @property
     def processing_time_ms(self) -> float:
+        """Trả về thời gian xử lý (ms) tương thích ngược với `processing_time_ms`."""
         return self.latency_ms
 
     @property
     def matched_record_id(self) -> Optional[str]:
+        """Trả về `record_id` khớp nhất để tương thích ngược."""
         return self.record_id
 
     @property
     def matched_question(self) -> Optional[str]:
+        """Trả về câu hỏi của ứng viên đứng đầu nếu có để tương thích ngược."""
         if self.candidates:
             return self.candidates[0].record.question
         return None
 
     @property
     def retrieved_contexts(self) -> List[RetrievalCandidate]:
+        """Trả về danh sách các ứng viên ngữ cảnh đã truy xuất để tương thích ngược."""
         return self.candidates

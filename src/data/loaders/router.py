@@ -21,10 +21,12 @@ class FileLoaderRouter:
     """Định tuyến và điều phối xử lý tệp theo định dạng phần mở rộng (MIME/Extension)."""
 
     def __init__(self):
+        """Khởi tạo bộ định tuyến và đăng ký toàn bộ các bộ nạp theo phần mở rộng tệp."""
         self.loaders: Dict[str, BaseFileLoader] = {}
         self._register_default_loaders()
 
     def _register_default_loaders(self):
+        """Đăng ký các bộ nạp mặc định (Excel, CSV, PDF, Text/Markdown, JSON/JSONL, DOCX)."""
         excel = ExcelLoader()
         csv = CSVLoader()
         pdf = PDFLoader()

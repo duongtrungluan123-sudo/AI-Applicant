@@ -71,6 +71,7 @@ class QALoader:
     """Lớp chịu trách nhiệm đọc và kiểm tra chất lượng tệp dữ liệu Q&A từ Excel hoặc JSONL."""
 
     def __init__(self, raw_excel_path: Optional[Union[Path, str]] = None, processed_jsonl_path: Optional[Union[Path, str]] = None):
+        """Khởi tạo QALoader với đường dẫn tệp Excel thô và tệp JSONL đã chuẩn hóa."""
         self.raw_excel_path = Path(raw_excel_path) if raw_excel_path else settings.RAW_EXCEL_PATH
         self.processed_jsonl_path = Path(processed_jsonl_path) if processed_jsonl_path else settings.PROCESSED_JSONL_PATH
 
